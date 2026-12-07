@@ -18,7 +18,6 @@ Usage:
 import argparse
 import sys
 from pathlib import Path
-from typing import Union
 
 import joblib
 import numpy as np
@@ -39,7 +38,7 @@ RISK_TIERS = {
 }
 
 
-def _assign_risk_tier(prob: float) -> str:
+def _assign_risk_tier(prob: float):
     for tier, (low, high) in RISK_TIERS.items():
         if low <= prob < high:
             return tier
@@ -61,17 +60,15 @@ class ChurnPredictor:
         model_path: Union[str, Path] = OUTPUT_DIR / "model.pkl",
         builder_path: Union[str, Path] = OUTPUT_DIR / "feature_builder.pkl",
         feature_columns_path: Union[str, Path] = OUTPUT_DIR / "feature_columns.pkl",
-    ) -> None:
+    ):
         self.model = joblib.load(model_path)
-        self.builder: PlayerFeatureBuilder = joblib.load(builder_path)
+        self.builder = joblib.load(builder_path)
         self.feature_columns: list[str] = joblib.load(feature_columns_path)
         self._explainer = None  # lazy-loaded
 
-    # ------------------------------------------------------------------
     # Public API
-    # ------------------------------------------------------------------
 
-    def predict(self, df: pd.DataFrame) -> pd.DataFrame:
+    def predict(self, df: pd.DataFrame):
         """
         Score a DataFrame of players.
 
@@ -107,7 +104,7 @@ class ChurnPredictor:
 
         return result
 
-    def predict_csv(self, input_path: Union[str, Path], output_path: Union[str, Path]) -> pd.DataFrame:
+    def predict_csv(self, input_path: Union[str, Path], output_path: Union[str, Path]):
         """Score a CSV file and write results to output_path."""
         df = pd.read_csv(input_path)
         result = self.predict(df)
@@ -116,11 +113,9 @@ class ChurnPredictor:
         _print_summary(result)
         return result
 
-    # ------------------------------------------------------------------
     # Private helpers
-    # ------------------------------------------------------------------
 
-    def _preprocess(self, df: pd.DataFrame) -> pd.DataFrame:
+    def _preprocess(self, df: pd.DataFrame):
         """Run the same feature engineering pipeline used at training time."""
         out = self.builder.handle_missing(df.copy())
         out = self.builder.build_rfm_features(out)
@@ -158,7 +153,7 @@ class ChurnPredictor:
 
         return self._explainer
 
-    def _get_shap_drivers(self, X: pd.DataFrame, top_n: int = 3) -> list[list[str]]:
+    def _get_shap_drivers(self, X: pd.DataFrame, top_n: int = 3):
         """
         Return the top_n SHAP feature drivers for each player.
 
@@ -202,7 +197,7 @@ class ChurnPredictor:
         return drivers
 
 
-def _print_summary(result: pd.DataFrame) -> None:
+def _print_summary(result: pd.DataFrame):
     tier_counts = result["risk_tier"].value_counts()
     total = len(result)
     print("\nRisk tier distribution:")
@@ -212,11 +207,9 @@ def _print_summary(result: pd.DataFrame) -> None:
     print(f"\nMedian churn probability: {result['churn_probability'].median():.3f}")
 
 
-# ---------------------------------------------------------------------------
 # CLI entry point
-# ---------------------------------------------------------------------------
 
-def _parse_args() -> argparse.Namespace:
+def _parse_args():
     parser = argparse.ArgumentParser(description="Score players for churn risk.")
     parser.add_argument("--input", required=True, help="Path to input CSV.")
     parser.add_argument(

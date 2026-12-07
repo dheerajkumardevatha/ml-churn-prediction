@@ -13,7 +13,7 @@ from pathlib import Path
 RANDOM_SEED = 42
 
 
-def generate_player_data(n_players: int = 50_000, seed: int = RANDOM_SEED) -> pd.DataFrame:
+def generate_player_data(n_players: int = 50_000, seed: int = RANDOM_SEED):
     """
     Generate a synthetic player dataset.
 
@@ -121,7 +121,7 @@ def generate_player_data(n_players: int = 50_000, seed: int = RANDOM_SEED) -> pd
     return df
 
 
-def save_data(df: pd.DataFrame, output_dir: str = "data") -> None:
+def save_data(df: pd.DataFrame, output_dir: str = "data"):
     """Save full dataset and 80/20 train/holdout split."""
     path = Path(output_dir)
     path.mkdir(parents=True, exist_ok=True)

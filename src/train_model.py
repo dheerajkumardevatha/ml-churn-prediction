@@ -52,11 +52,9 @@ OUTPUT_DIR = project_root / "outputs"
 DATA_DIR = project_root / "data"
 
 
-# ---------------------------------------------------------------------------
 # Data preparation
-# ---------------------------------------------------------------------------
 
-def load_and_prepare(n_players: int = 50_000) -> tuple[pd.DataFrame, pd.Series]:
+def load_and_prepare(n_players: int = 50_000):
     """Generate or load player data and run full feature engineering pipeline."""
     data_path = DATA_DIR / "players_full.csv"
 
@@ -89,11 +87,9 @@ def load_and_prepare(n_players: int = 50_000) -> tuple[pd.DataFrame, pd.Series]:
     return X, y
 
 
-# ---------------------------------------------------------------------------
 # Model definitions
-# ---------------------------------------------------------------------------
 
-def build_models() -> dict:
+def build_models():
     """Return a dict of model name → estimator (or pipeline)."""
     lr_pipeline = Pipeline([
         ("scaler", StandardScaler()),
@@ -130,11 +126,9 @@ def build_models() -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
 # Hyperparameter tuning
-# ---------------------------------------------------------------------------
 
-def tune_random_forest(rf: RandomForestClassifier, X_train, y_train) -> RandomForestClassifier:
+def tune_random_forest(rf: RandomForestClassifier, X_train, y_train):
     param_dist = {
         "n_estimators": [200, 300, 500],
         "max_depth": [None, 10, 20, 30],
@@ -158,7 +152,7 @@ def tune_random_forest(rf: RandomForestClassifier, X_train, y_train) -> RandomFo
     return search.best_estimator_
 
 
-def tune_xgboost(xgb: XGBClassifier, X_train, y_train) -> XGBClassifier:
+def tune_xgboost(xgb: XGBClassifier, X_train, y_train):
     param_dist = {
         "n_estimators": [200, 300, 500],
         "max_depth": [4, 6, 8],
@@ -184,11 +178,9 @@ def tune_xgboost(xgb: XGBClassifier, X_train, y_train) -> XGBClassifier:
     return search.best_estimator_
 
 
-# ---------------------------------------------------------------------------
 # Evaluation helpers
-# ---------------------------------------------------------------------------
 
-def evaluate(model, X_test, y_test, model_name: str) -> dict:
+def evaluate(model, X_test, y_test, model_name: str):
     y_proba = model.predict_proba(X_test)[:, 1]
     y_pred = (y_proba >= 0.5).astype(int)
 
@@ -213,7 +205,7 @@ def evaluate(model, X_test, y_test, model_name: str) -> dict:
     return metrics
 
 
-def _plot_confusion_matrix(y_test, y_pred, model_name: str) -> None:
+def _plot_confusion_matrix(y_test, y_pred, model_name: str):
     cm = confusion_matrix(y_test, y_pred)
     fig, ax = plt.subplots(figsize=(5, 4))
     sns.heatmap(
@@ -232,11 +224,9 @@ def _plot_confusion_matrix(y_test, y_pred, model_name: str) -> None:
     print(f"  Confusion matrix saved: {out_path.name}")
 
 
-# ---------------------------------------------------------------------------
 # Main training loop
-# ---------------------------------------------------------------------------
 
-def train() -> None:
+def train():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Load data

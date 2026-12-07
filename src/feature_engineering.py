@@ -9,7 +9,6 @@ in-place side effects.
 
 import numpy as np
 import pandas as pd
-from typing import List
 from sklearn.preprocessing import LabelEncoder
 
 
@@ -45,14 +44,12 @@ class PlayerFeatureBuilder:
         "bonus_usage_rate",
     ]
 
-    def __init__(self) -> None:
-        self._label_encoders: dict = {}
+    def __init__(self):
+        self._label_encoders = {}
 
-    # ------------------------------------------------------------------
     # Public API
-    # ------------------------------------------------------------------
 
-    def build_rfm_features(self, df: pd.DataFrame) -> pd.DataFrame:
+    def build_rfm_features(self, df: pd.DataFrame):
         """
         Add Recency, Frequency, and Monetary features.
 
@@ -86,7 +83,7 @@ class PlayerFeatureBuilder:
 
         return out
 
-    def build_behavioral_features(self, df: pd.DataFrame) -> pd.DataFrame:
+    def build_behavioral_features(self, df: pd.DataFrame):
         """
         Derive features capturing product mix and cross-channel behaviour.
 
@@ -132,7 +129,7 @@ class PlayerFeatureBuilder:
 
         return out
 
-    def build_engagement_score(self, df: pd.DataFrame) -> pd.DataFrame:
+    def build_engagement_score(self, df: pd.DataFrame):
         """
         Build a composite engagement score (0–100) from multiple signals.
 
@@ -170,7 +167,7 @@ class PlayerFeatureBuilder:
 
         return out
 
-    def encode_categoricals(self, df: pd.DataFrame, fit: bool = True) -> pd.DataFrame:
+    def encode_categoricals(self, df: pd.DataFrame, fit: bool = True):
         """
         Label-encode categorical columns in-place.
 
@@ -209,7 +206,7 @@ class PlayerFeatureBuilder:
 
         return out
 
-    def handle_missing(self, df: pd.DataFrame) -> pd.DataFrame:
+    def handle_missing(self, df: pd.DataFrame):
         """
         Impute missing values before feature construction.
 
@@ -234,7 +231,7 @@ class PlayerFeatureBuilder:
         out = out.fillna(0)
         return out
 
-    def get_feature_columns(self, df: pd.DataFrame) -> List[str]:
+    def get_feature_columns(self, df: pd.DataFrame):
         """
         Return the list of model-ready feature columns (excludes ID and target).
 
